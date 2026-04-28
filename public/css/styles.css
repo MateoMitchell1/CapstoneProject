@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap');
  
-/* ── CSS Variables ── */
 :root {
   --blue:          #3366ff;
   --fibers:        #C49A6C;
@@ -13,7 +12,7 @@
   --shadow:        0 2px 12px rgba(0,0,0,0.08);
 }
  
-/* ── Reset & Base ── */
+/* Reset */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -45,7 +44,7 @@ a:hover {
   text-decoration: underline;
 }
  
-/* ── Hero + Header ── */
+/* Hero Image + Header */
 #hero {
   position: relative;
   width: 100%;
@@ -105,7 +104,7 @@ main, .content {
   padding: 32px 24px 64px;
 }
  
-/* ── Info Banner ── */
+/* Info Banner */
 .info-banner {
   border-bottom: 4px solid #d0d0d0;
   border-radius: var(--radius);
@@ -120,7 +119,7 @@ main, .content {
   margin-top: 4px;
 }
  
-/* ── Today / Tomorrow Cards ── */
+/* Today / Tomorrow Cards */
 #current-info {
   display: flex;
   gap: 16px;
@@ -150,7 +149,7 @@ main, .content {
   font-weight: 700;
 }
  
-/* ── Search Section ── */
+/* Search Section */
 h2 {
   font-size: 1.2rem;
   margin-bottom: 6px;
@@ -205,8 +204,77 @@ form button[type="submit"]:hover {
   color: var(--blue);
   text-decoration: underline;
 }
+
+/* Search Wrapper + Autocomplete */
+#search-wrapper {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+#search-wrapper form {
+  margin-bottom: 0;
+}
+
+#suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: var(--white);
+  border: 1.5px solid #d0d0d0;
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  list-style: none;
+  max-height: 250px;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+#suggestions li {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--black);
+}
+
+#suggestions li:hover {
+  color: var(--blue);
+}
+
+/* Pickup List */
+#pickup-list {
+  margin: 16px 0;
+  width: 100%;
+}
+
+.pickup-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid #d0d0d0;
+  font-size: 0.875rem;
+}
+
+.pickup-row:last-child {
+  border-bottom: none;
+}
  
-/* ── Results Section ── */
+/* Results Section */
+.results-body {
+  display: flex;
+  gap: 24px;
+  flex-direction: column;
+  margin-top: 16px;
+}
+
+.schedule-download {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 #results p {
   margin-bottom: 8px;
   font-size: 1rem;
@@ -226,9 +294,12 @@ form button[type="submit"]:hover {
   justify-content: center;
 }
  
-/* ── Recycling Badges ── */
+/* Recycling Badges */
 .recycling-badge {
   display: inline-block;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
   padding: 4px 12px;
   border-radius: 20px;
   font-weight: 700;
@@ -237,7 +308,7 @@ form button[type="submit"]:hover {
   letter-spacing: 0.04em;
 }
  
-.recycling-badge.fibers {
+.recycling-badge.fibres {
   background-color: var(--fibers-bg);
   color: var(--fibers);
   border: 1px solid var(--fibers);
@@ -248,8 +319,15 @@ form button[type="submit"]:hover {
   color: var(--containers);
   border: 1px solid var(--containers);
 }
+
+.recycling-badge.none {
+  background-color: #f0f0f0;
+  color: var(--black);
+  border: 1px solid #d0d0d0;
+}
+
  
-/* ── Schedule Image ── */
+/* Schedule Image */
 #results img {
   display: block;
   margin: 20px auto 14px;
@@ -294,7 +372,6 @@ form button[type="submit"]:hover {
 }
  
 /* Break points for screen sizes */
-/* FIX THESE WHEN APP IS WORKING */
 @media (max-width: 600px) {
   #hero {
     height: 150px;
@@ -330,6 +407,15 @@ header img {
 
   .btn-text {
     display: none;
+  }
+
+  .recycling-badge {
+    width: 14px;
+    height: 14px;
+    min-width: unset;
+    padding: 0;
+    border-radius: 4px; 
+    font-size: 0; 
   }
 }
 

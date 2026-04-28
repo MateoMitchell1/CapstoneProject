@@ -26,20 +26,22 @@
         </div>
 
         <!-- Displays what zone gets picked up today and tomorrow -->
-        <!-- *NEEDS FUNCTIONS ADDED IN BACKEND -->
+        <!-- If theres a zone associated with today's date, display that zone. Otherwise, display no collection message. -->
         <div id="current-info">
             <div>
+                <p>Today</p>
                 <p><%= today.date %></p>
                 <% if (today.zone) { %>
-                    <p>Day <%= today.zone %> collection</p>
+                    <p>Zone <%= today.zone %> collection</p>
                 <% } else { %>
                     <p>No collection today</p>
                 <% } %>
             </div>
             <div>
+                <p>Tomorrow</p>
                 <p><%= tomorrow.date %></p>
                 <% if (tomorrow.zone) { %>
-                    <p>Day <%= tomorrow.zone %> collection</p>
+                    <p>Zone <%= tomorrow.zone %> collection</p>
                 <% } else { %>
                     <p>No collection tomorrow</p>
                 <% } %>
@@ -47,33 +49,101 @@
         </div>
 
         <h2>Address Search</h2>
-        <p>Enter your address in the search bar to view your collection information and your annual collection schedule.</p>
-        <form method="GET" action="/">
-            <input id="search" name="address" type="text" placeholder="eg. 123 Main Street" value="<%= savedAddress || '' %>">
-            <button type="submit">Search</button>
-        </form>
-        <!-- Needs route to clear address cookie and redirect to / to refresh -->
+        <p>Enter your street in the search bar to view your collection information and your annual collection schedule.</p>
+        
+        <!-- Search form with autocomplete -->
+        <div id="search-wrapper">
+            <form method="GET" action="/" autocomplete="off">
+                <input id="search" name="address" type="text" placeholder="eg. Main Street" value="<%= savedAddress || '' %>">
+                <button type="submit">Search</button>
+            </form>
+            <ul id="suggestions"></ul>
+        </div>
         <a class="clear-link" href="/clear">Clear saved address</a>
 
         <!-- Display results -->
-        <!-- *UPDATE AFTER BACKEND CALCULATION/FUNCTIONS READY -->
-        <!-- Not sure if returning a list of all remaining pickup dates by zone or just the next one. -->
         <div id="results">
             <% if (result) { %>
                 <div class="results-card">
+                    <!-- Display the searched street name -->
                     <p class="results-title">Results for: <%= result.streetName %></p>
+                    <!-- Display the zone number -->
                     <div class="pickup-info">
                         <p>Pickup Zone: <%= result.zone %></p>
-                        <p>Next Pickup: <%= result.nextPickupDate %></p>
-                        <p>Recycling Type: <%= result.recyclingType %></p>
                     </div>
-                    <img src="/images/day<%= result.zone %>.png" alt="Day <%= result.zone %> Schedule">
-                    <a href="/images/day<%= result.zone %>.png" download>
-                        <button>Download Schedule</button>
-                    </a>
+                    <div class="results-body">
+                        <!-- List all remaining pickup dates for the year -->
+                        <div id="pickup-list">
+                            <% result.pickups.forEach(pickup => { %>
+                                <!-- For each remaining pickup: -->
+                                <div class="pickup-row">
+                                    <!-- Display the pickup date... -->
+                                    <p><%= pickup.date %></p>
+                                    <!-- And the recycling type, if there is any. -->
+                                    <% if (pickup.recyclingType) { %>
+                                        <span class="recycling-badge <%= pickup.recyclingType.toLowerCase() %>"><%= pickup.recyclingType %></span>
+                                    <% } else { %>
+                                        <span class="recycling-badge none">None</span>
+                                    <% } %>
+                                </div>
+                            <% }) %>
+                        </div>
+                        <!-- Official schedule with download button -->
+                        <div class="schedule-download">
+                            <img src="/images/day<%= result.zone %>.png" alt="Day <%= result.zone %> Schedule">
+                            <a href="/images/day<%= result.zone %>.png" download>
+                                <button>Download Schedule</button>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             <% } %>
         </div>
     </div>
+
+    <!-- Autocomplete script for search -->
+    <script>
+        const userInput = document.getElementById('search');
+        const streetSuggestions = document.getElementById('suggestions');
+
+        // Listen for input changes on the search box and...
+        userInput.addEventListener('input', async () => {
+            const q = userInput.value.trim();
+
+            // When the input reaches 2 characters, suggest a street:
+            if (q.length < 2) {
+                streetSuggestions.innerHTML = '';
+                return;
+            }
+
+            // Get matching streets from endpoint...
+            const response = await fetch(`/suggest?q=${encodeURIComponent(q)}`);
+            const matches = await response.json();
+
+            // Clear previous suggestions...
+            streetSuggestions.innerHTML = '';
+
+            // Display matches as list items...
+            matches.slice(0, 6).forEach(street => {
+                const li = document.createElement('li');
+                li.textContent = street;
+
+                // When a user clicks a suggestion, fill the search box and submit the form to get results.
+                li.addEventListener('click', () => {
+                    userInput.value = street;
+                    streetSuggestions.innerHTML = '';
+                    userInput.closest('form').submit();
+                });
+                streetSuggestions.appendChild(li);
+            });
+        });
+
+        // Close suggestions when clicking outside the search area
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#search-wrapper')) {
+                streetSuggestions.innerHTML = '';
+            }
+        });
+    </script>
 </body>
 </html>
